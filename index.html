@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>주현빈 | Profile</title>
+<meta name="description" content="개발자 주현빈의 프로필">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Inter+Tight:wght@300;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAFAFA;
+    --surface: #FFFFFF;
+    --card: #F4F4F5;
+    --border: #E8E8EB;
+    --ink: #18181B;
+    --text2: #52525B;
+    --sub: #71717A;
+    --accent: #2F6FEB;
+    --display: 'Inter Tight', 'Noto Sans KR', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Noto Sans KR', system-ui, sans-serif;
+    background: var(--bg); color: var(--ink);
+    line-height: 1.75; word-break: keep-all; overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  ::selection { background: var(--ink); color: #fff; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  .wrap { width: min(1080px, 100% - 48px); margin: 0 auto; }
+
+  .progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--accent); z-index: 300; }
+
+  /* 상단 바 */
+  .top {
+    position: fixed; inset: 0 0 auto 0; z-index: 200; height: 72px;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 32px;
+    transition: background .3s, border-color .3s, color .3s; border-bottom: 1px solid transparent; color: var(--ink);
+  }
+  .top.solid { background: rgba(250,250,250,.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom-color: var(--border); }
+  .logo { width: 40px; height: 40px; border-radius: 12px; background: var(--ink); color: #fff; display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 15px; transition: transform .3s; }
+  .logo:hover { transform: rotate(-8deg) scale(1.06); }
+  .menu { display: flex; gap: 4px; list-style: none; }
+  .menu a { display: block; padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--text2); transition: background .2s, color .2s; }
+  .menu a:hover { background: var(--card); color: var(--ink); }
+  .menu a.on { background: var(--ink); color: #fff; }
+  .tools { display: flex; gap: 8px; }
+  .tool { position: relative; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text2); display: grid; place-items: center; cursor: pointer; transition: background .2s, color .2s, transform .2s; }
+  .tool:hover { background: var(--ink); color: #fff; transform: translateY(-2px); }
+  .tool svg { width: 18px; height: 18px; }
+  .tool .tip { position: absolute; top: 48px; right: 0; white-space: nowrap; font-size: 12px; font-weight: 500; background: var(--ink); color: #fff; padding: 4px 10px; border-radius: 6px; opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity .2s, transform .2s; }
+  .tool:hover .tip { opacity: 1; transform: none; }
+
+  /* ===== HERO ===== */
+  .hero { position: relative; min-height: 100vh; display: flex; align-items: center; overflow: hidden; }
+  .grid-bg {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: radial-gradient(circle, #D4D4D8 1.2px, transparent 1.3px);
+    background-size: 28px 28px;
+    -webkit-mask-image: radial-gradient(420px circle at var(--mx, 70%) var(--my, 40%), #000 0%, transparent 70%);
+            mask-image: radial-gradient(420px circle at var(--mx, 70%) var(--my, 40%), #000 0%, transparent 70%);
+  }
+  .grid-bg.base { -webkit-mask-image: none; mask-image: none; opacity: .35; }
+  .hero .wrap { position: relative; }
+  .hello { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500; color: var(--text2); margin-bottom: 20px; opacity: 0; animation: up .8s .1s forwards; }
+  .hello .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 rgba(47,111,235,.5); animation: pulse 2s infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 10px rgba(47,111,235,0); } 100% { box-shadow: 0 0 0 0 rgba(47,111,235,0); } }
+  .name { font-family: var(--display); font-weight: 800; font-size: clamp(64px, 14vw, 188px); line-height: .92; letter-spacing: -0.045em; }
+  .name .line { display: block; overflow: hidden; padding-bottom: .04em; }
+  .name .ch { display: inline-block; transform: translateY(110%); animation: rise .9s cubic-bezier(.2,.8,.2,1) forwards; }
+  .name .ju { color: transparent; -webkit-text-stroke: 2px var(--ink); }
+  @keyframes rise { to { transform: none; } }
+  @keyframes up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .tagline { margin-top: 32px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; font-size: clamp(20px, 2.6vw, 30px); font-weight: 300; opacity: 0; animation: up .8s 1.1s forwards; }
+  .tagline .ko { font-weight: 700; }
+  .rotator { position: relative; font-weight: 700; color: var(--accent); }
+  .rotator::after { content: ""; display: inline-block; width: 3px; height: .9em; margin-left: 4px; background: var(--accent); vertical-align: -0.1em; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .hero-cta { margin-top: 44px; display: flex; flex-wrap: wrap; gap: 12px; opacity: 0; animation: up .8s 1.3s forwards; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; border-radius: 999px; font-weight: 700; font-size: 15px; border: 1px solid var(--border); background: var(--surface); transition: transform .2s, background .2s, color .2s; }
+  .btn:hover { transform: translateY(-3px); }
+  .btn.dark { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .btn.dark:hover { background: var(--accent); border-color: var(--accent); }
+  .btn svg { width: 18px; height: 18px; }
+  .scroll-cue { position: absolute; left: 50%; bottom: 32px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; letter-spacing: 2px; color: var(--sub); opacity: 0; animation: up .8s 1.8s forwards; }
+  .scroll-cue i { width: 22px; height: 36px; border: 2px solid var(--sub); border-radius: 12px; position: relative; }
+  .scroll-cue i::after { content: ""; position: absolute; left: 50%; top: 7px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--sub); animation: wheel 1.6s infinite; }
+  @keyframes wheel { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(12px); } }
+
+  /* ===== 마키 ===== */
+  .marquee-wrap { overflow: hidden; padding: 16px 0 24px; }
+  html { overflow-x: clip; }
+  .marquee { background: var(--ink); color: #fff; overflow: hidden; padding: 22px 0; transform: rotate(-1.5deg) scale(1.03); }
+  .track { display: flex; width: max-content; animation: slide 28s linear infinite; }
+  .marquee:hover .track { animation-play-state: paused; }
+  .track span { font-family: var(--display); font-weight: 600; font-size: clamp(22px, 3vw, 34px); white-space: nowrap; padding: 0 28px; display: flex; align-items: center; gap: 56px; }
+  .track span::after { content: "✦"; font-size: .6em; color: var(--accent); }
+  @keyframes slide { to { transform: translateX(-50%); } }
+
+  /* ===== 섹션 공통 ===== */
+  section.block { padding: 120px 0; }
+  .two { display: grid; grid-template-columns: 260px 1fr; gap: 48px; }
+  .label { position: sticky; top: 110px; align-self: start; }
+  .label .num { font-family: var(--display); font-weight: 800; font-size: 72px; line-height: 1; color: transparent; -webkit-text-stroke: 1.5px #D4D4D8; transition: color .6s, -webkit-text-stroke-color .6s; }
+  .in .label .num { color: var(--ink); -webkit-text-stroke-color: var(--ink); }
+  .label h2 { font-family: var(--display); font-weight: 800; font-size: 28px; letter-spacing: 1px; margin-top: 8px; }
+  .label p { font-size: 14px; color: var(--sub); }
+
+  /* 소개 */
+  .intro { font-size: clamp(19px, 2.1vw, 24px); line-height: 1.75; color: var(--text2); }
+  .intro p + p { margin-top: 18px; }
+  .intro strong { color: var(--ink); font-weight: 700; }
+  .hl { color: var(--ink); font-weight: 700; padding: 0 6px; border-radius: 6px;
+    background: linear-gradient(var(--ink), var(--ink)) no-repeat 0 0 / 0% 100%;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    transition: background-size .8s cubic-bezier(.65,0,.35,1), color .3s .4s; }
+  .in .hl { background-size: 100% 100%; color: #fff; }
+  .in p:nth-child(2) .hl { transition-delay: .3s, .7s; }
+  .in p:nth-child(3) .hl { transition-delay: .6s, 1s; }
+
+  .beliefs { margin-top: 48px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .belief { position: relative; padding: 26px 24px 24px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); overflow: hidden; transition: transform .35s, border-color .35s, color .35s; isolation: isolate; }
+  .belief::before { content: ""; position: absolute; inset: 0; background: var(--ink); transform: translateY(101%); transition: transform .45s cubic-bezier(.65,0,.35,1); z-index: -1; }
+  .belief:hover { transform: translateY(-4px); border-color: var(--ink); color: #fff; }
+  .belief:hover::before { transform: none; }
+  .belief b { display: block; font-family: var(--display); font-weight: 800; font-size: 14px; color: var(--accent); margin-bottom: 10px; }
+  .belief span { font-size: 17px; font-weight: 500; }
+
+  .contact-row { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 12px; }
+  .pill { display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-size: 15px; font-weight: 500; cursor: pointer; font-family: inherit; color: var(--ink); transition: background .2s, color .2s, transform .2s; }
+  .pill:hover { background: var(--ink); color: #fff; transform: translateY(-2px); }
+  .pill svg { width: 18px; height: 18px; }
+
+  /* 학력 */
+  .edu { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; padding: 36px; border-radius: 24px; background: var(--surface); border: 1px solid var(--border); }
+  .edu h3 { font-size: clamp(28px, 4vw, 40px); font-weight: 900; letter-spacing: -1px; line-height: 1.2; }
+  .edu p { color: var(--text2); font-size: 17px; margin-top: 6px; }
+  .edu .year { font-family: var(--display); font-weight: 800; font-size: clamp(44px, 7vw, 80px); line-height: .9; letter-spacing: -2px; }
+  .edu .year small { display: block; font-family: 'Noto Sans KR'; font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--sub); text-align: right; margin-bottom: 6px; }
+  .bar { margin-top: 28px; height: 6px; border-radius: 3px; background: var(--card); overflow: hidden; flex-basis: 100%; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--ink); border-radius: 3px; transition: width 1.6s cubic-bezier(.65,0,.35,1) .3s; }
+  .in .bar i { width: var(--w); }
+  .bar-label { flex-basis: 100%; display: flex; justify-content: space-between; font-size: 13px; color: var(--sub); margin-top: -12px; }
+
+  /* 프로젝트 */
+  .proj {
+    position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    padding: 52px 36px 36px; border-radius: 24px; border: 1px solid var(--border); background: var(--surface);
+    overflow: hidden; isolation: isolate; transition: color .4s, border-color .4s;
+  }
+  .proj::before { content: ""; position: absolute; inset: 0; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform .55s cubic-bezier(.65,0,.35,1); z-index: -1; }
+  .proj:hover { color: #fff; border-color: var(--ink); }
+  .proj:hover::before { transform: scaleX(1); }
+  .proj-list { display: grid; gap: 14px; }
+  .proj b { font-family: var(--display); font-weight: 800; font-size: clamp(52px, 8vw, 110px); line-height: .9; letter-spacing: -0.05em; }
+  .proj.team b { font-family: 'Noto Sans KR', sans-serif; font-weight: 900; letter-spacing: -0.04em; }
+  .proj .kind { position: absolute; top: 18px; left: 36px; font-size: 12px; font-weight: 700; letter-spacing: .5px; color: var(--accent); transition: color .4s; }
+  .proj:hover .kind { color: rgba(255,255,255,.7); }
+  .proj.team::before { background: #FF4646; }
+  .proj.team:hover { border-color: #FF4646; }
+  .proj.team:hover .circle { color: #FF4646; }
+  .proj .go { display: flex; align-items: center; gap: 16px; font-weight: 700; font-size: 17px; }
+  .proj .circle { width: 64px; height: 64px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; transition: background .4s, color .4s, transform .4s; }
+  .proj:hover .circle { background: #fff; color: var(--ink); transform: rotate(-45deg); }
+  .proj .circle svg { width: 26px; height: 26px; }
+
+  /* 기술 */
+  .skills { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .skill-card { padding: 26px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); }
+  .skill-card h4 { font-size: 13px; font-weight: 700; color: var(--sub); letter-spacing: .5px; margin-bottom: 14px; }
+  .skill-card ul { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+  .skill-card li { font-size: 15px; font-weight: 500; padding: 7px 14px; border-radius: 10px; background: var(--card); transition: background .2s, color .2s, transform .2s; }
+  .skill-card li:hover { background: var(--ink); color: #fff; transform: translateY(-3px) rotate(-2deg); }
+
+  /* 마무리 */
+  .outro { background: var(--ink); color: #fff; padding: 120px 0 56px; position: relative; overflow: hidden; }
+  .outro .grid-bg { opacity: .12; -webkit-mask-image: none; mask-image: none; }
+  .outro .wrap { position: relative; }
+  .outro p.small { color: rgba(255,255,255,.6); font-size: 16px; }
+  .outro h2 { font-family: var(--display); font-weight: 800; font-size: clamp(48px, 9vw, 120px); line-height: .95; letter-spacing: -0.04em; margin: 12px 0 40px; }
+  .outro h2 em { font-style: normal; color: var(--accent); }
+  .mail-big { display: inline-flex; align-items: center; gap: 14px; font-size: clamp(20px, 3vw, 32px); font-weight: 700; border-bottom: 2px solid rgba(255,255,255,.3); padding-bottom: 6px; cursor: pointer; background: none; border-top: 0; border-left: 0; border-right: 0; color: #fff; font-family: inherit; transition: border-color .2s; }
+  .mail-big:hover { border-bottom-color: #fff; }
+  .mail-big small { font-size: 13px; font-weight: 500; padding: 3px 10px; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; }
+  .outro .foot { margin-top: 96px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 13px; color: rgba(255,255,255,.5); }
+  .outro .foot a:hover { color: #fff; }
+
+  /* 등장 */
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity .9s ease, transform .9s cubic-bezier(.2,.8,.2,1); }
+  .reveal.in { opacity: 1; transform: none; }
+  .stagger > * { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+  .in .stagger > *, .stagger.in > * { opacity: 1; transform: none; }
+
+  /* 폭죽 */
+  .party { position: fixed; right: 28px; bottom: 28px; z-index: 150; width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); cursor: pointer; color: var(--ink); display: grid; place-items: center; box-shadow: 0 6px 20px rgba(0,0,0,.08); transition: transform .2s, background .2s, color .2s; }
+  .party:hover { transform: rotate(-14deg) scale(1.08); background: var(--ink); color: #fff; }
+  .party svg { width: 28px; height: 28px; }
+  canvas#fx { position: fixed; inset: 0; pointer-events: none; z-index: 400; }
+  .toast { position: fixed; left: 50%; bottom: 32px; transform: translate(-50%, 20px); z-index: 400; background: var(--accent); color: #fff; font-size: 14px; font-weight: 500; padding: 10px 18px; border-radius: 999px; opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+
+  /* ===== 비행 전환 ===== */
+  .flight { position: fixed; inset: 0; z-index: 1000; background: #18181B; color: #fff; display: none;
+    clip-path: circle(0px at var(--cx, 50%) var(--cy, 50%)); transition: clip-path .6s cubic-bezier(.65,0,.35,1); }
+  .flight.on { display: block; }
+  .flight.open { clip-path: circle(150vmax at var(--cx, 50%) var(--cy, 50%)); }
+  .flight canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .flight .plane { position: absolute; left: 0; top: 0; width: 64px; height: 64px; color: #fff; filter: drop-shadow(0 6px 14px rgba(47,111,235,.6)); will-change: transform; }
+  .flight .plane svg { width: 100%; height: 100%; }
+  .flight .cloud { position: absolute; height: 2px; border-radius: 2px; background: rgba(255,255,255,.25); animation: cloud 1.4s linear infinite; }
+  @keyframes cloud { from { transform: translateX(110vw); } to { transform: translateX(-30vw); } }
+  .pass { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.96); opacity: 0;
+    width: min(440px, 88vw); border-radius: 20px; background: #fff; color: #18181B; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,.4); transition: opacity .4s .25s, transform .4s .25s; display: grid; grid-template-columns: 1fr 96px; }
+  .flight.open .pass { opacity: 1; transform: translate(-50%, -50%); }
+  .pass .main { padding: 22px 24px; }
+  .pass .air { font-size: 11px; font-weight: 700; letter-spacing: 2px; color: #71717A; }
+  .pass .route { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 14px; }
+  .pass .route b { font-family: 'Inter Tight', 'Noto Sans KR', sans-serif; font-size: 34px; font-weight: 800; letter-spacing: -1px; line-height: 1; }
+  .pass .route small { display: block; font-size: 12px; color: #71717A; font-weight: 500; margin-top: 4px; }
+  .pass .route .mid { flex: 1; margin: 0 14px; height: 0; border-top: 2px dashed #D4D4D8; position: relative; }
+  .pass .route .mid svg { position: absolute; left: 50%; top: -11px; width: 20px; height: 20px; margin-left: -10px; transform: rotate(90deg); color: #2F6FEB; background: #fff; }
+  .pass .meta { display: flex; gap: 22px; font-size: 12px; color: #71717A; }
+  .pass .meta b { display: block; color: #18181B; font-size: 14px; }
+  .pass .stub { border-left: 2px dashed #E8E8EB; padding: 22px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: #F4F4F5; }
+  .pass .stub i { display: block; width: 56px; height: 64px; background: repeating-linear-gradient(90deg, #18181B 0 2px, transparent 2px 4px, #18181B 4px 5px, transparent 5px 8px); }
+  .pass .stub span { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; color: #71717A; }
+  .flight .status { position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%); font-size: 14px; letter-spacing: 1px; color: rgba(255,255,255,.7); opacity: 0; transition: opacity .3s .4s; white-space: nowrap; }
+  .flight.open .status { opacity: 1; }
+
+  html.landing .flight#arrive { display: block; clip-path: circle(150vmax at 50% 50%); }
+  html.landing .flight#arrive .pass { opacity: 1; transform: translate(-50%, -50%); transition: none; }
+  html.landing .flight#arrive .status { opacity: 1; }
+  .flight#arrive.leave { clip-path: circle(0px at 50% 50%) !important; transition: clip-path .7s cubic-bezier(.65,0,.35,1); }
+  .flight#arrive.leave .pass { opacity: 0 !important; transform: translate(-50%, -50%) scale(.9) !important; transition: opacity .3s, transform .3s !important; }
+  @media (prefers-reduced-motion: reduce) { .flight { display: none !important; } }
+
+  /* ===== 구급차 전환 ===== */
+  .amb { position: fixed; inset: 0; z-index: 1000; background: #18181B; color: #fff; display: none; overflow: hidden;
+    clip-path: circle(0px at var(--cx, 50%) var(--cy, 50%)); transition: clip-path .55s cubic-bezier(.65,0,.35,1); }
+  .amb.on { display: block; }
+  .amb.open { clip-path: circle(150vmax at var(--cx, 50%) var(--cy, 50%)); }
+  .amb .siren { position: absolute; inset: 0; pointer-events: none; animation: siren .5s steps(1) infinite; }
+  @keyframes siren {
+    0% { background: radial-gradient(60vmax 40vmax at 15% 0%, rgba(255,70,70,.35), transparent 70%); }
+    50% { background: radial-gradient(60vmax 40vmax at 85% 0%, rgba(47,111,235,.35), transparent 70%); }
+  }
+  .amb .road { position: absolute; left: 0; right: 0; top: 68%; height: 120px; background: #27272A; border-top: 3px solid #3F3F46; border-bottom: 3px solid #3F3F46; }
+  .amb .road::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px;
+    background: repeating-linear-gradient(90deg, #FACC15 0 48px, transparent 48px 96px); animation: lane .35s linear infinite; }
+  .amb.back .road::after { animation-direction: reverse; }
+  @keyframes lane { to { background-position: -96px 0; } }
+  .amb .speed { position: absolute; height: 2px; border-radius: 2px; background: rgba(255,255,255,.22); animation: speed .6s linear infinite; }
+  .amb.back .speed { animation-name: speedb; }
+  @keyframes speed { from { transform: translateX(110vw); } to { transform: translateX(-40vw); } }
+  @keyframes speedb { from { transform: translateX(-40vw); } to { transform: translateX(110vw); } }
+  .amb .car { position: absolute; top: calc(68% - 108px); left: 0; width: 240px; height: 140px; transform: translateX(-300px); will-change: transform; }
+  .amb .car .body { animation: bump .18s ease-in-out infinite alternate; transform-origin: center bottom; }
+  @keyframes bump { to { transform: translateY(-2px); } }
+  .amb.back .car svg { transform: scaleX(-1); }
+  .amb .wheel { transform-box: fill-box; transform-origin: center; animation: roll .25s linear infinite; }
+  .amb.back .wheel { animation-direction: reverse; }
+  @keyframes roll { to { transform: rotate(360deg); } }
+  .amb .lamp-r { animation: lampR .5s steps(1) infinite; }
+  .amb .lamp-b { animation: lampB .5s steps(1) infinite; }
+  @keyframes lampR { 0% { fill: #FF4646; filter: drop-shadow(0 0 8px #FF4646); } 50% { fill: #7F1D1D; filter: none; } }
+  @keyframes lampB { 0% { fill: #1E3A8A; filter: none; } 50% { fill: #3B82F6; filter: drop-shadow(0 0 8px #3B82F6); } }
+  .dispatch { position: absolute; left: 50%; top: 30%; transform: translate(-50%, -50%) scale(.96); opacity: 0;
+    width: min(440px, 88vw); border-radius: 18px; background: #fff; color: #18181B; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,.45); transition: opacity .35s .2s, transform .35s .2s; }
+  .amb.open .dispatch { opacity: 1; transform: translate(-50%, -50%); }
+  .dispatch .head { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; background: #FF4646; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; }
+  .dispatch .head i { width: 8px; height: 8px; border-radius: 50%; background: #fff; display: inline-block; margin-right: 8px; animation: blinkdot .5s steps(1) infinite; }
+  @keyframes blinkdot { 50% { opacity: .2; } }
+  .dispatch .main { padding: 18px 20px 20px; }
+  .dispatch .route { display: flex; align-items: center; justify-content: space-between; }
+  .dispatch .route b { font-family: 'Inter Tight', 'Noto Sans KR', sans-serif; font-size: 34px; font-weight: 800; letter-spacing: -1px; line-height: 1; }
+  .dispatch .route small { display: block; font-size: 12px; color: #71717A; margin-top: 4px; font-weight: 500; }
+  .dispatch .route .mid { flex: 1; margin: 0 14px; height: 0; border-top: 2px dashed #D4D4D8; position: relative; }
+  .dispatch .route .mid::after { content: "+"; position: absolute; left: 50%; top: -14px; width: 24px; height: 24px; margin-left: -12px; border-radius: 6px; background: #FF4646; color: #fff; font-weight: 800; display: grid; place-items: center; font-size: 18px; line-height: 1; }
+  .dispatch .info { display: flex; gap: 22px; margin-top: 14px; font-size: 12px; color: #71717A; }
+  .dispatch .info b { display: block; color: #18181B; font-size: 14px; }
+  .amb .status { position: absolute; left: 50%; top: calc(68% + 150px); transform: translateX(-50%); font-size: 14px; letter-spacing: 1px; color: rgba(255,255,255,.75); white-space: nowrap; }
+  html.landing-amb .amb#arriveAmb { display: block; clip-path: circle(150vmax at 50% 50%); }
+  html.landing-amb .amb#arriveAmb .dispatch { opacity: 1; transform: translate(-50%, -50%); transition: none; }
+  .amb#arriveAmb.leave { clip-path: circle(0px at 50% 50%) !important; transition: clip-path .7s cubic-bezier(.65,0,.35,1); }
+  @media (max-width: 600px) { .amb .car { width: 170px; height: 100px; top: calc(68% - 76px); } .amb .road { height: 90px; } .amb .status { top: calc(68% + 116px); } }
+  @media (prefers-reduced-motion: reduce) { .amb { display: none !important; } }
+
+  @media (max-width: 860px) {
+    .menu { display: none; }
+    .two { grid-template-columns: 1fr; gap: 28px; }
+    .label { position: static; display: flex; align-items: baseline; gap: 16px; }
+    .label .num { font-size: 48px; }
+    .label h2 { margin: 0; }
+    .label p { display: none; }
+  }
+  @media (max-width: 600px) {
+    .top { padding: 0 16px; height: 64px; }
+    .tool .tip { display: none; }
+    .beliefs, .skills { grid-template-columns: 1fr; }
+    section.block { padding: 80px 0; }
+    .proj { padding: 44px 22px 26px; }
+    .proj .kind { left: 22px; }
+    .proj .go span { display: none; }
+    .edu { padding: 26px 22px; }
+    .scroll-cue { display: none; }
+    .name .ju { -webkit-text-stroke-width: 1.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    .reveal, .stagger > * { opacity: 1; transform: none; }
+  }
+  @media print {
+    .top, .party, .progress, canvas, .marquee, .scroll-cue, .hero-cta, .grid-bg { display: none !important; }
+    .hero { min-height: auto; padding: 24px 0; }
+    .reveal, .stagger > *, .name .ch, .hello, .tagline { opacity: 1 !important; transform: none !important; animation: none !important; }
+    .hl { background-size: 100% 100%; color: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .outro { background: #fff; color: var(--ink); padding: 40px 0; }
+    .outro .mail-big { color: var(--ink); }
+    section.block { padding: 40px 0; break-inside: avoid; }
+  }
+</style>
+<script>try{if(sessionStorage.getItem('jh-flight')==='home-amb'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('landing-amb');}if(sessionStorage.getItem('jh-flight')==='home-amb')sessionStorage.removeItem('jh-flight');}catch(e){}</script>
+<script>try{if(sessionStorage.getItem('jh-flight')==='home'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('landing');}if(sessionStorage.getItem('jh-flight')==='home')sessionStorage.removeItem('jh-flight');}catch(e){}</script>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<header class="top" id="top">
+  <a href="#home" class="logo" aria-label="맨 위로">JH</a>
+  <ul class="menu" id="menu">
+    <li><a href="#about">About</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="tools">
+    <button class="tool" id="printBtn" aria-label="인쇄하기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>
+      <span class="tip">인쇄 / PDF 저장</span>
+    </button>
+    <button class="tool" id="fullBtn" aria-label="전체 화면">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      <span class="tip">전체 화면</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="grid-bg base"></div>
+    <div class="grid-bg" id="spot"></div>
+    <div class="wrap">
+      <p class="hello"><span class="dot"></span>반갑습니다, 저는</p>
+      <h1 class="name" aria-label="Hyeonbin Ju">
+        <span class="line" data-split>Hyeonbin</span>
+        <span class="line ju" data-split>Ju.</span>
+      </h1>
+      <p class="tagline"><span class="ko">주현빈</span><span>—</span><span class="rotator" id="rotator">Developer</span></p>
+      <div class="hero-cta">
+        <a class="btn dark" href="#about">더 알아보기
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a>
+        <a class="btn" href="https://github.com/hyeonbin-ju0625" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 23.5 12C23.5 5.7 18.3.5 12 .5z"/></svg>
+          GitHub</a>
+      </div>
+    </div>
+    <div class="scroll-cue"><i></i>SCROLL</div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-wrap">
+  <div class="marquee" aria-hidden="true">
+    <div class="track" id="track">
+      <span>Developer</span><span>귀찮은 일을 줄이는 개발</span><span>Feedback → Better</span><span>단순하고 깔끔하게</span><span>AI × Code</span><span>읽고 설명할 수 있는 코드</span>
+    </div>
+  </div>
+  </div>
+
+  <!-- ABOUT -->
+  <section class="block reveal" id="about">
+    <div class="wrap two">
+      <div class="label"><div class="num">01</div><h2>About</h2><p>저는 이런 개발자입니다</p></div>
+      <div>
+        <div class="intro">
+          <p>저는 개발자 주현빈입니다. 사람들이 <span class="hl">귀찮은 일을 덜 하도록</span> 돕는 서비스를 만드는 것을 좋아합니다.</p>
+          <p>만들고 끝내지 않고 <span class="hl">피드백을 받아 다시 다듬는 과정</span>을 중요하게 생각하며, 복잡한 것을 <strong>단순하고 깔끔하게</strong> 정리하려고 노력합니다.</p>
+          <p>AI 도구를 적극적으로 활용하되, <span class="hl">생성된 코드는 직접 읽고 설명할 수 있을 때까지</span> 검토합니다.</p>
+        </div>
+        <div class="beliefs stagger">
+          <div class="belief"><b>01</b><span>실패해도 사용자가 빈 화면을 보지 않도록 설계합니다.</span></div>
+          <div class="belief"><b>02</b><span>화려한 장식보다 한눈에 읽히는 화면을 만듭니다.</span></div>
+          <div class="belief"><b>03</b><span>무엇을, 왜 바꿨는지 문서로 남깁니다.</span></div>
+          <div class="belief"><b>04</b><span>직접 써보고 불편한 점부터 고칩니다.</span></div>
+        </div>
+        <div class="contact-row">
+          <button class="pill" data-copy>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            lejrty123456@gmail.com</button>
+          <a class="pill" href="https://github.com/hyeonbin-ju0625" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 23.5 12C23.5 5.7 18.3.5 12 .5z"/></svg>
+            hyeonbin-ju0625</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EDUCATION -->
+  <section class="block reveal" id="education">
+    <div class="wrap two">
+      <div class="label"><div class="num">02</div><h2>Education</h2><p>학력</p></div>
+      <div class="edu">
+        <div>
+          <h3>신구대학교</h3>
+          <p>컴퓨터소프트웨어학과</p>
+        </div>
+        <div class="year"><small>졸업 예정</small>2027.02</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section class="block reveal" id="projects">
+    <div class="wrap two">
+      <div class="label"><div class="num">03</div><h2>Projects</h2><p>만든 것들</p></div>
+      <div>
+        <div class="proj-list">
+          <a class="proj team" href="gh.html" data-drive>
+            <span class="kind">팀 프로젝트</span>
+            <b>골든아워</b>
+            <span class="go"><span>프로젝트 보러가기</span><span class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+          <a class="proj" href="tr.html" data-fly="TR|TR 프로젝트|TR 프로젝트로 이동 중…">
+            <span class="kind">개인 프로젝트</span>
+            <b>TR.</b>
+            <span class="go"><span>프로젝트 보러가기</span><span class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section class="block reveal" id="skills">
+    <div class="wrap two">
+      <div class="label"><div class="num">04</div><h2>Skills</h2><p>다뤄 본 기술</p></div>
+      <div class="skills stagger">
+        <div class="skill-card"><h4>LANGUAGE &amp; FRAMEWORK</h4><ul><li>Dart</li><li>Flutter</li></ul></div>
+        <div class="skill-card"><h4>AI &amp; API</h4><ul><li>Claude API</li><li>Gemini API</li><li>REST / JSON</li></ul></div>
+        <div class="skill-card"><h4>TOOLS</h4><ul><li>Git / GitHub</li><li>VS Code</li><li>Claude Code</li><li>Chrome DevTools</li></ul></div>
+        <div class="skill-card"><h4>DOCS</h4><ul><li>Markdown</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="outro" id="contact">
+    <div class="grid-bg"></div>
+    <div class="wrap reveal">
+      <p class="small">Contact</p>
+      <h2>함께 만들어요<em>.</em></h2>
+      <button class="mail-big" data-copy>lejrty123456@gmail.com <small>복사</small></button>
+      <div class="foot">
+        <span>© 2026 주현빈</span>
+        <a href="https://github.com/hyeonbin-ju0625" target="_blank" rel="noopener">github.com/hyeonbin-ju0625</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<button class="party" id="party" aria-label="축하 효과">
+  <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 52 26 18l20 20z"/><path d="M20 36l8 8M23 27l14 14"/>
+    <path d="M38 10v6M50 14l-4 4M54 26h-6"/>
+  </svg>
+</button>
+
+<div class="flight" id="flight" aria-hidden="true">
+  <canvas></canvas>
+  <i class="cloud" style="top:18%;width:22vw;animation-delay:-.2s"></i>
+  <i class="cloud" style="top:34%;width:12vw;animation-delay:-.9s"></i>
+  <i class="cloud" style="top:72%;width:30vw;animation-delay:-.5s"></i>
+  <i class="cloud" style="top:86%;width:16vw;animation-delay:-1.1s"></i>
+  <div class="pass">
+    <div class="main">
+      <div class="air">BOARDING PASS · JH AIR</div>
+      <div class="route">
+        <div><b>JH</b><small>프로필</small></div>
+        <div class="mid"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>
+        <div style="text-align:right"><b id="toCode">TR</b><small id="toName">프로젝트</small></div>
+      </div>
+      <div class="meta"><div>PASSENGER<b>Guest</b></div><div>FLIGHT<b>JH 2027</b></div><div>GATE<b>03</b></div></div>
+    </div>
+    <div class="stub"><i></i><span>JH2027</span></div>
+  </div>
+  <div class="plane"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>
+  <div class="status" id="toStatus">✈  TR 프로젝트로 이동 중…</div>
+</div>
+
+<div class="flight" id="arrive" aria-hidden="true">
+  <canvas></canvas>
+  <i class="cloud" style="top:18%;width:22vw;animation-delay:-.2s"></i>
+  <i class="cloud" style="top:34%;width:12vw;animation-delay:-.9s"></i>
+  <i class="cloud" style="top:72%;width:30vw;animation-delay:-.5s"></i>
+  <i class="cloud" style="top:86%;width:16vw;animation-delay:-1.1s"></i>
+  <div class="pass">
+    <div class="main">
+      <div class="air">BOARDING PASS · JH AIR</div>
+      <div class="route">
+        <div><b>TR</b><small>프로젝트</small></div>
+        <div class="mid"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>
+        <div style="text-align:right"><b>JH</b><small>프로필</small></div>
+      </div>
+      <div class="meta"><div>PASSENGER<b>Guest</b></div><div>FLIGHT<b>JH 2027</b></div><div>GATE<b>01</b></div></div>
+    </div>
+    <div class="stub"><i></i><span>JH2027</span></div>
+  </div>
+  <div class="plane"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>
+  <div class="status">✈  홈에 도착했습니다</div>
+</div>
+
+<div class="amb" id="goAmb" aria-hidden="true">
+  <div class="siren"></div><i class="speed" style="top:14%;width:18vw;animation-delay:-0.1s"></i><i class="speed" style="top:26%;width:10vw;animation-delay:-0.4s"></i><i class="speed" style="top:44%;width:24vw;animation-delay:-0.25s"></i><i class="speed" style="top:55%;width:12vw;animation-delay:-0.5s"></i><i class="speed" style="top:90%;width:20vw;animation-delay:-0.3s"></i>
+  <div class="dispatch">
+    <div class="head"><span><i></i>긴급 출동</span><span>CODE BLUE</span></div>
+    <div class="main">
+      <div class="route"><div><b>JH</b><small>프로필</small></div><div class="mid"></div><div style="text-align:right"><b>GH</b><small>골든아워</small></div></div>
+      <div class="info"><div>출동 차량<b>JH 119</b></div><div>우선순위<b>긴급</b></div><div>목표<b>골든아워 내 도착</b></div></div>
+    </div>
+  </div>
+  <div class="road"></div>
+  <div class="car"><svg viewBox="0 0 240 140" width="100%" height="100%" aria-hidden="true">
+      <g class="body">
+        <rect x="18" y="38" width="150" height="72" rx="8" fill="#FFFFFF"/>
+        <path d="M168 58h30c6 0 10 3 13 8l13 22c2 3 3 6 3 10v4c0 4-3 8-8 8h-51z" fill="#FFFFFF"/>
+        <path d="M174 64h22c3 0 5 1 6 3l10 17h-38z" fill="#93C5FD"/>
+        <rect x="18" y="82" width="209" height="9" fill="#FF4646"/>
+        <rect x="70" y="50" width="30" height="30" rx="3" fill="#FF4646"/>
+        <rect x="80" y="54" width="10" height="22" fill="#fff"/><rect x="74" y="60" width="22" height="10" fill="#fff"/>
+        <rect x="30" y="48" width="28" height="18" rx="3" fill="#CBD5E1"/>
+        <rect x="112" y="48" width="44" height="18" rx="3" fill="#CBD5E1"/>
+        <rect x="120" y="28" width="34" height="10" rx="3" fill="#E5E7EB"/>
+        <rect class="lamp-r" x="122" y="22" width="14" height="9" rx="3" fill="#FF4646"/>
+        <rect class="lamp-b" x="138" y="22" width="14" height="9" rx="3" fill="#3B82F6"/>
+        <rect x="216" y="94" width="10" height="6" rx="2" fill="#FACC15"/>
+      </g>
+      <g class="wheel"><circle cx="58" cy="112" r="16" fill="#18181B"/><circle cx="58" cy="112" r="7" fill="#A1A1AA"/><rect x="56" y="98" width="4" height="8" fill="#52525B"/></g>
+      <g class="wheel"><circle cx="190" cy="112" r="16" fill="#18181B"/><circle cx="190" cy="112" r="7" fill="#A1A1AA"/><rect x="188" y="98" width="4" height="8" fill="#52525B"/></g>
+    </svg></div>
+  <div class="status">🚑  골든아워로 출동 중…</div>
+</div>
+<div class="amb back" id="arriveAmb" aria-hidden="true">
+  <div class="siren"></div><i class="speed" style="top:14%;width:18vw;animation-delay:-0.1s"></i><i class="speed" style="top:26%;width:10vw;animation-delay:-0.4s"></i><i class="speed" style="top:44%;width:24vw;animation-delay:-0.25s"></i><i class="speed" style="top:55%;width:12vw;animation-delay:-0.5s"></i><i class="speed" style="top:90%;width:20vw;animation-delay:-0.3s"></i>
+  <div class="dispatch">
+    <div class="head"><span><i></i>복귀 완료</span><span>CODE BLUE</span></div>
+    <div class="main">
+      <div class="route"><div><b>GH</b><small>골든아워</small></div><div class="mid"></div><div style="text-align:right"><b>JH</b><small>프로필</small></div></div>
+      <div class="info"><div>출동 차량<b>JH 119</b></div><div>우선순위<b>긴급</b></div><div>목표<b>홈 복귀</b></div></div>
+    </div>
+  </div>
+  <div class="road"></div>
+  <div class="car"><svg viewBox="0 0 240 140" width="100%" height="100%" aria-hidden="true">
+      <g class="body">
+        <rect x="18" y="38" width="150" height="72" rx="8" fill="#FFFFFF"/>
+        <path d="M168 58h30c6 0 10 3 13 8l13 22c2 3 3 6 3 10v4c0 4-3 8-8 8h-51z" fill="#FFFFFF"/>
+        <path d="M174 64h22c3 0 5 1 6 3l10 17h-38z" fill="#93C5FD"/>
+        <rect x="18" y="82" width="209" height="9" fill="#FF4646"/>
+        <rect x="70" y="50" width="30" height="30" rx="3" fill="#FF4646"/>
+        <rect x="80" y="54" width="10" height="22" fill="#fff"/><rect x="74" y="60" width="22" height="10" fill="#fff"/>
+        <rect x="30" y="48" width="28" height="18" rx="3" fill="#CBD5E1"/>
+        <rect x="112" y="48" width="44" height="18" rx="3" fill="#CBD5E1"/>
+        <rect x="120" y="28" width="34" height="10" rx="3" fill="#E5E7EB"/>
+        <rect class="lamp-r" x="122" y="22" width="14" height="9" rx="3" fill="#FF4646"/>
+        <rect class="lamp-b" x="138" y="22" width="14" height="9" rx="3" fill="#3B82F6"/>
+        <rect x="216" y="94" width="10" height="6" rx="2" fill="#FACC15"/>
+      </g>
+      <g class="wheel"><circle cx="58" cy="112" r="16" fill="#18181B"/><circle cx="58" cy="112" r="7" fill="#A1A1AA"/><rect x="56" y="98" width="4" height="8" fill="#52525B"/></g>
+      <g class="wheel"><circle cx="190" cy="112" r="16" fill="#18181B"/><circle cx="190" cy="112" r="7" fill="#A1A1AA"/><rect x="188" y="98" width="4" height="8" fill="#52525B"/></g>
+    </svg></div>
+  <div class="status">🚑  홈에 도착했습니다</div>
+</div>
+<canvas id="fx"></canvas>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // 이름 글자 쪼개기 (한 글자씩 올라오기)
+  let delay = 0.25;
+  document.querySelectorAll('[data-split]').forEach(line => {
+    const text = line.textContent;
+    line.textContent = '';
+    [...text].forEach(c => {
+      const s = document.createElement('span');
+      s.className = 'ch'; s.textContent = c;
+      s.style.animationDelay = delay + 's'; delay += 0.05;
+      line.appendChild(s);
+    });
+  });
+
+  // 직함 돌아가기
+  const words = ['Developer', '귀찮은 일을 줄이는 사람', '피드백으로 다듬는 사람', '깔끔함을 좋아하는 사람'];
+  const rot = document.getElementById('rotator');
+  if (!reduce) {
+    let w = 0, i = words[0].length, del = false;
+    const step = () => {
+      const word = words[w];
+      if (!del) {
+        rot.textContent = word.slice(0, ++i);
+        if (i === word.length) { del = true; return setTimeout(step, 1800); }
+      } else {
+        rot.textContent = word.slice(0, --i);
+        if (i === 0) { del = false; w = (w + 1) % words.length; }
+      }
+      setTimeout(step, del ? 40 : 90);
+    };
+    setTimeout(() => { del = true; step(); }, 3200);
+  }
+
+  // 마우스 따라다니는 점 조명
+  const hero = document.querySelector('.hero'), spot = document.getElementById('spot');
+  hero.addEventListener('pointermove', e => {
+    const r = hero.getBoundingClientRect();
+    spot.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    spot.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  });
+
+  // 마키: 끊김 없도록 복제
+  const track = document.getElementById('track');
+  track.innerHTML += track.innerHTML;
+
+  // 스크롤 등장
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in');
+    e.target.querySelectorAll('.stagger > *').forEach((c, k) => c.style.transitionDelay = (0.12 * k + 0.2) + 's');
+    io.unobserve(e.target);
+  }), { threshold: 0.18 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // 상단 바, 진행 바, 메뉴 표시
+  const top = document.getElementById('top'), bar = document.getElementById('progress');
+  const links = [...document.querySelectorAll('#menu a')];
+  const secs = links.map(a => document.querySelector(a.getAttribute('href')));
+  const onScroll = () => {
+    const h = document.documentElement.scrollHeight - innerHeight;
+    bar.style.width = (h > 0 ? scrollY / h * 100 : 0) + '%';
+    top.classList.toggle('solid', scrollY > 40);
+    let cur = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top < innerHeight * .4) cur = k; });
+    links.forEach((a, k) => a.classList.toggle('on', k === cur));
+  };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // 알림 + 이메일 복사
+  const toast = document.getElementById('toast'); let tt;
+  const say = m => { toast.textContent = m; toast.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('show'), 1800); };
+  document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText('lejrty123456@gmail.com'); say('이메일을 복사했어요'); }
+    catch { say('lejrty123456@gmail.com'); }
+  }));
+
+  // 인쇄 / 전체 화면
+  document.getElementById('printBtn').addEventListener('click', () => {
+    document.querySelectorAll('.reveal').forEach(el => el.classList.add('in')); print();
+  });
+  document.getElementById('fullBtn').addEventListener('click', () => {
+    try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+    catch { say('이 브라우저에서는 전체 화면을 쓸 수 없어요'); }
+  });
+
+  // 폭죽
+  const cv = document.getElementById('fx'), ctx = cv.getContext('2d');
+  let parts = [], running = false;
+  const fit = () => { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; };
+  addEventListener('resize', fit); fit();
+  const COLORS = ['#18181B', '#2F6FEB', '#A1A1AA', '#52525B', '#D4D4D8'];
+  const loop = () => {
+    const d = devicePixelRatio; ctx.clearRect(0, 0, cv.width, cv.height);
+    parts.forEach(p => {
+      p.vy += .28; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life -= .007;
+      ctx.save(); ctx.globalAlpha = Math.max(0, p.life); ctx.translate(p.x * d, p.y * d); ctx.rotate(p.rot);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.r * d, -p.r * d / 2, p.r * 2 * d, p.r * d); ctx.restore();
+    });
+    parts = parts.filter(p => p.life > 0 && p.y < innerHeight + 40);
+    if (parts.length) requestAnimationFrame(loop); else { running = false; ctx.clearRect(0, 0, cv.width, cv.height); }
+  };
+  document.getElementById('party').addEventListener('click', e => {
+    const r = e.currentTarget.getBoundingClientRect();
+    if (!reduce) {
+      for (let i = 0; i < 140; i++) {
+        const a = Math.PI * (1.05 + Math.random() * .7), v = 7 + Math.random() * 11;
+        parts.push({ x: r.left + r.width / 2, y: r.top, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, r: 3 + Math.random() * 4, rot: Math.random() * 6, vr: (Math.random() - .5) * .4, c: COLORS[i % 5], life: 1 });
+      }
+      if (!running) { running = true; requestAnimationFrame(loop); }
+    }
+    say('반갑습니다!');
+  });
+}
+// 비행 연출 공통: 화면 좌표로 3차 베지어 위를 따라 비행기를 움직이고, 지나간 자리에 점선 궤적을 그린다
+function flyAlong(opts) {
+  const { plane, canvas, p0, p1, p2, p3, dur, onDone } = opts;
+  const ctx = canvas.getContext('2d'), d = devicePixelRatio || 1;
+  canvas.width = innerWidth * d; canvas.height = innerHeight * d;
+  const B = (t, a, b, c, e) => (1-t)**3*a + 3*(1-t)**2*t*b + 3*(1-t)*t**2*c + t**3*e;
+  const pt = t => [B(t,p0[0],p1[0],p2[0],p3[0]), B(t,p0[1],p1[1],p2[1],p3[1])];
+  const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+  const t0 = performance.now();
+  const frame = now => {
+    const k = Math.min(1, (now - t0) / dur), t = ease(k);
+    const [x, y] = pt(t), [x2, y2] = pt(Math.min(1, t + 0.01));
+    const ang = Math.atan2(y2 - y, x2 - x) * 180 / Math.PI;
+    plane.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${ang + 90}deg) scale(${0.8 + 0.5 * Math.sin(Math.PI * t)})`;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.setLineDash([10 * d, 12 * d]); ctx.lineWidth = 2.5 * d; ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(255,255,255,.55)';
+    ctx.beginPath();
+    for (let s = 0; s <= t; s += 0.005) { const [a, b] = pt(s); s === 0 ? ctx.moveTo(a * d, b * d) : ctx.lineTo(a * d, b * d); }
+    ctx.stroke();
+    if (k < 1) requestAnimationFrame(frame); else onDone && onDone();
+  };
+  requestAnimationFrame(frame);
+}
+
+{
+  const fl = document.getElementById('flight');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let flying = false;
+  document.querySelectorAll('a[data-fly]').forEach(a => a.addEventListener('click', e => {
+    if (reduceMotion || e.metaKey || e.ctrlKey || e.shiftKey || flying) return;
+    e.preventDefault(); flying = true;
+    const href = a.getAttribute('href');
+    const [code, name, status] = a.dataset.fly.split('|');
+    document.getElementById('toCode').textContent = code;
+    document.getElementById('toName').textContent = name;
+    document.getElementById('toStatus').textContent = '✈  ' + status;
+    fl.style.setProperty('--cx', e.clientX + 'px'); fl.style.setProperty('--cy', e.clientY + 'px');
+    fl.classList.add('on');
+    requestAnimationFrame(() => requestAnimationFrame(() => fl.classList.add('open')));
+    const W = innerWidth, H = innerHeight;
+    setTimeout(() => flyAlong({
+      plane: fl.querySelector('.plane'), canvas: fl.querySelector('canvas'),
+      p0: [-80, H * .85], p1: [W * .3, H * .9], p2: [W * .55, H * .2], p3: [W + 120, -60],
+      dur: 1500,
+      onDone: () => {
+        try { sessionStorage.setItem('jh-flight', '1'); } catch {}
+        location.href = href;
+      }
+    }), 350);
+  }));
+  // 뒤로가기로 돌아왔을 때 화면이 덮여 있지 않게
+  addEventListener('pageshow', () => { fl.classList.remove('open', 'on'); flying = false; });
+}
+
+{
+  const ar = document.getElementById('arrive');
+  if (document.documentElement.classList.contains('landing')) {
+    const W = innerWidth, H = innerHeight;
+    flyAlong({
+      plane: ar.querySelector('.plane'), canvas: ar.querySelector('canvas'),
+      p0: [W + 80, H * .15], p1: [W * .65, H * .05], p2: [W * .4, H * .8], p3: [-120, H * .8], dur: 1300,
+      onDone: () => { ar.classList.add('leave'); setTimeout(() => { document.documentElement.classList.remove('landing'); ar.remove(); }, 750); }
+    });
+  } else { ar.remove(); }
+}
+// 구급차 이동: car를 화면 가로로 달리게 한다 (dir 1 = 왼→오, -1 = 오→왼). stopAt 이 있으면 그 위치에 멈춘다.
+function driveCar(car, dir, dur, stopAt, onDone) {
+  const W = innerWidth, cw = car.offsetWidth;
+  const from = dir > 0 ? -cw - 40 : W + 40;
+  const to = stopAt != null ? stopAt - cw / 2 : (dir > 0 ? W + 60 : -cw - 60);
+  const ease = stopAt != null ? (t => 1 - Math.pow(1 - t, 3)) : (t => t * t * (3 - 2 * t));
+  const t0 = performance.now();
+  const f = now => {
+    const k = Math.min(1, (now - t0) / dur);
+    car.style.transform = `translateX(${from + (to - from) * ease(k)}px)`;
+    if (k < 1) requestAnimationFrame(f); else onDone && onDone();
+  };
+  requestAnimationFrame(f);
+}
+
+{
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 출동
+  const go = document.getElementById('goAmb'); let busy = false;
+  document.querySelectorAll('a[data-drive]').forEach(a => a.addEventListener('click', e => {
+    if (reduceMotion || e.metaKey || e.ctrlKey || e.shiftKey || busy) return;
+    e.preventDefault(); busy = true;
+    const href = a.getAttribute('href');
+    go.style.setProperty('--cx', e.clientX + 'px'); go.style.setProperty('--cy', e.clientY + 'px');
+    go.classList.add('on');
+    requestAnimationFrame(() => requestAnimationFrame(() => go.classList.add('open')));
+    setTimeout(() => driveCar(go.querySelector('.car'), 1, 1500, null, () => {
+      try { sessionStorage.setItem('jh-flight', 'amb'); } catch {}
+      location.href = href;
+    }), 400);
+  }));
+  addEventListener('pageshow', () => { go.classList.remove('open', 'on'); busy = false; });
+  // 복귀 도착
+  const ar = document.getElementById('arriveAmb');
+  if (document.documentElement.classList.contains('landing-amb')) {
+    driveCar(ar.querySelector('.car'), -1, 1100, innerWidth / 2, () => setTimeout(() => {
+      ar.classList.add('leave');
+      setTimeout(() => { document.documentElement.classList.remove('landing-amb'); ar.remove(); }, 750);
+    }, 350));
+  } else { ar.remove(); }
+}
+</script>
+</body>
+</html>

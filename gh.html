@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>주현빈 | 골든아워 팀 프로젝트</title>
+<meta name="description" content="팀 코드블루의 골든아워: 실시간 병상과 실제 이동 시간으로 응급실을 추천하는 웹 서비스">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500;700&family=Inter+Tight:wght@800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --page: #F7F2EF; --panel: #FFFFFF; --sunk: #FBF7F4;
+    --ink: #261612; --body: #4B3B34; --muted: #806F67; --line: #E9DFD8;
+    --accent: #FF4646; --accent-soft: #FFE8E8;
+    --ok: #1C6E3E; --ok-bg: #E2F0E7; --tight: #8A5709; --tight-bg: #F7EDD9; --info: #1D4F8C; --info-bg: #E8F1FB;
+    --shadow: 0 1px 2px rgba(38,22,18,.05), 0 10px 28px rgba(38,22,18,.09);
+    --sans: "IBM Plex Sans KR", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 84px; overflow-x: clip; }
+  body { font-family: var(--sans); background: var(--page); color: var(--ink); line-height: 1.7; word-break: keep-all; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  .wrap { width: min(1080px, 100% - 48px); margin: 0 auto; }
+
+  /* 상단 */
+  .nav { position: fixed; inset: 0 0 auto 0; z-index: 100; height: 68px; background: rgba(247,242,239,.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  .nav .wrap { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .nav-left { display: flex; align-items: center; gap: 14px; }
+  .home-btn { display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 14px 0 10px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 700; transition: background .2s, transform .2s; }
+  .home-btn:hover { background: var(--accent); transform: translateX(-2px); }
+  .home-btn svg { width: 16px; height: 16px; }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  .links { display: flex; gap: 4px; list-style: none; }
+  .links a { display: block; padding: 7px 13px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--body); transition: background .2s, color .2s; }
+  .links a:hover { background: var(--panel); color: var(--ink); }
+  .links a.on { background: var(--ink); color: #fff; }
+
+  /* 로고 시계 바늘 */
+  .hand-m, .hand-h { transform-box: view-box; transform-origin: 16px 16px; }
+  .hand-m { animation: hand 4s linear infinite; }
+  .hand-h { animation: hand 48s linear infinite; }
+  @keyframes hand { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .hand-m, .hand-h { animation: none; } }
+  /* 히어로 */
+  .hero { padding: 150px 0 90px; position: relative; overflow: hidden; }
+  .hero::after { content: ""; position: absolute; right: -120px; top: 40px; width: 520px; height: 520px; border-radius: 50%; border: 2px dashed rgba(255,70,70,.25); animation: spin 60s linear infinite; pointer-events: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .badge { font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); }
+  .badge.red { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .hero h1 { display: flex; align-items: center; gap: 18px; font-size: clamp(48px, 8vw, 96px); font-weight: 700; letter-spacing: -2px; line-height: 1.05; }
+  .hero h1 svg { width: clamp(56px, 8vw, 96px); height: auto; flex: none; }
+  .hero .lead { margin-top: 22px; font-size: clamp(18px, 2.2vw, 23px); color: var(--body); max-width: 760px; }
+  .hero .lead b { color: var(--ink); }
+  .meta { margin-top: 36px; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; max-width: 900px; }
+  .meta div { padding: 14px 16px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+  .meta dt { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--muted); }
+  .meta dd { font-weight: 500; font-size: 15px; }
+
+  /* 섹션 */
+  section.s { padding: 90px 0; }
+  section.s:nth-of-type(even) { background: var(--sunk); }
+  .eyebrow { font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 2px; color: var(--accent); margin-bottom: 8px; }
+  .title { font-size: clamp(26px, 3.6vw, 38px); font-weight: 700; letter-spacing: -1px; line-height: 1.25; margin-bottom: 14px; }
+  .desc { color: var(--body); max-width: 680px; margin-bottom: 40px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 26px; box-shadow: var(--shadow); }
+
+  /* 문제 → 해결 */
+  .ps { display: grid; grid-template-columns: 1fr auto 1fr; gap: 18px; align-items: stretch; }
+  .ps .arrow { display: grid; place-items: center; font-size: 28px; color: var(--accent); }
+  .ps h3 { font-size: 13px; font-family: var(--mono); letter-spacing: 1.5px; color: var(--muted); margin-bottom: 10px; }
+  .ps p { font-size: 17px; }
+  .ps .sol { border-color: var(--accent); }
+  .ps .sol h3 { color: var(--accent); }
+
+  /* 추천 공식 */
+  .formula { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: clamp(16px, 2vw, 20px); font-weight: 700; padding: 22px 26px; border-radius: 18px; background: var(--ink); color: #fff; }
+  .formula .chip { padding: 6px 14px; border-radius: 10px; background: rgba(255,255,255,.1); }
+  .formula .chip.red { background: var(--accent); }
+  .formula small { flex-basis: 100%; font-size: 14px; font-weight: 400; color: rgba(255,255,255,.7); }
+
+  /* 데모: 거리순 vs 종합순 */
+  .demo { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+  .demo h4 { font-size: 15px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .demo h4 span { font-size: 12px; font-weight: 500; color: var(--muted); }
+  .row { display: grid; grid-template-columns: 28px 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); font-size: 15px; }
+  .row .n { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; font-family: var(--mono); font-weight: 700; background: var(--sunk); }
+  .row.best .n { background: var(--accent); color: #fff; }
+  .bed { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+  .bed.ok { color: var(--ok); background: var(--ok-bg); } .bed.full { color: var(--accent); background: var(--accent-soft); } .bed.tight { color: var(--tight); background: var(--tight-bg); }
+  .row small { display: block; color: var(--muted); font-size: 12.5px; }
+  .note { margin-top: 10px; font-size: 13px; color: var(--muted); }
+
+  /* 기능 */
+  .features { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+  .feature { padding: 24px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); transition: transform .25s, border-color .25s, box-shadow .25s; }
+  .feature:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: var(--shadow); }
+  .feature code { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .feature b { display: block; font-size: 18px; margin: 4px 0 6px; }
+  .feature p { font-size: 14.5px; color: var(--body); }
+
+  /* 구조 */
+  .arch { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; align-items: stretch; }
+  .tier { padding: 22px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); position: relative; }
+  .tier h4 { font-family: var(--mono); font-size: 12px; letter-spacing: 1.5px; color: var(--accent); margin-bottom: 6px; }
+  .tier b { display: block; font-size: 18px; margin-bottom: 10px; }
+  .tier ul { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+  .tier li { font-size: 13px; padding: 3px 10px; border-radius: 999px; background: var(--sunk); border: 1px solid var(--line); }
+  .ext { margin-top: 14px; padding: 18px 22px; border-radius: 18px; border: 1px dashed var(--muted); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .ext span:first-child { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--muted); margin-right: 6px; }
+  .ext .tag { font-size: 13px; padding: 4px 11px; border-radius: 999px; background: var(--ink); color: #fff; }
+
+  /* 트러블슈팅 */
+  .ts { display: grid; gap: 12px; }
+  .ts-row { display: grid; grid-template-columns: 1fr 1fr; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: var(--panel); }
+  .ts-row > div { padding: 18px 22px; font-size: 15px; }
+  .ts-row .p { color: var(--body); border-right: 1px solid var(--line); }
+  .ts-row .p::before { content: "문제"; display: block; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--accent); margin-bottom: 4px; }
+  .ts-row .a::before { content: "해결"; display: block; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--ok); margin-bottom: 4px; }
+
+  /* 안전장치 */
+  .safety { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
+  .safe { padding: 20px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); }
+  .safe b { display: block; font-family: "Inter Tight", var(--sans); font-size: 30px; line-height: 1.1; color: var(--accent); margin-bottom: 6px; }
+  .safe span { font-size: 14px; color: var(--body); }
+
+  /* 역할 / 화면 자리 */
+  .placeholder { border: 2px dashed var(--line); border-radius: 18px; padding: 40px 24px; text-align: center; color: var(--muted); background: var(--panel); }
+  .placeholder b { display: block; color: var(--ink); font-size: 17px; margin-bottom: 4px; }
+
+  .retro { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .retro h4 { margin-bottom: 10px; }
+  .retro ul { padding-left: 18px; color: var(--body); font-size: 15px; }
+  .retro li { margin-bottom: 6px; }
+
+  footer { padding: 40px 0; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+  footer a:hover { color: var(--ink); }
+
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity .8s ease, transform .8s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* ===== 비행 전환 ===== */
+  .flight { position: fixed; inset: 0; z-index: 1000; background: #18181B; color: #fff; display: none; clip-path: circle(0px at var(--cx, 50%) var(--cy, 50%)); transition: clip-path .6s cubic-bezier(.65,0,.35,1); }
+  .flight.on { display: block; }
+  .flight.open { clip-path: circle(150vmax at var(--cx, 50%) var(--cy, 50%)); }
+  .flight canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .flight .plane { position: absolute; left: 0; top: 0; width: 64px; height: 64px; color: #fff; filter: drop-shadow(0 6px 14px rgba(255,70,70,.6)); will-change: transform; }
+  .flight .plane svg { width: 100%; height: 100%; }
+  .flight .cloud { position: absolute; height: 2px; border-radius: 2px; background: rgba(255,255,255,.25); animation: cloud 1.4s linear infinite; }
+  @keyframes cloud { from { transform: translateX(110vw); } to { transform: translateX(-30vw); } }
+  .pass { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.96); opacity: 0; width: min(440px, 88vw); border-radius: 20px; background: #fff; color: #18181B; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.4); transition: opacity .4s .25s, transform .4s .25s; display: grid; grid-template-columns: 1fr 96px; }
+  .flight.open .pass { opacity: 1; transform: translate(-50%, -50%); }
+  .pass .main { padding: 22px 24px; }
+  .pass .air { font-size: 11px; font-weight: 700; letter-spacing: 2px; color: #71717A; }
+  .pass .route { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 14px; }
+  .pass .route b { font-family: 'Inter Tight', sans-serif; font-size: 34px; font-weight: 800; letter-spacing: -1px; line-height: 1; }
+  .pass .route small { display: block; font-size: 12px; color: #71717A; font-weight: 500; margin-top: 4px; }
+  .pass .route .mid { flex: 1; margin: 0 14px; height: 0; border-top: 2px dashed #D4D4D8; position: relative; }
+  .pass .route .mid svg { position: absolute; left: 50%; top: -11px; width: 20px; height: 20px; margin-left: -10px; transform: rotate(90deg); color: #FF4646; background: #fff; }
+  .pass .meta2 { display: flex; gap: 22px; font-size: 12px; color: #71717A; }
+  .pass .meta2 b { display: block; color: #18181B; font-size: 14px; }
+  .pass .stub { border-left: 2px dashed #E8E8EB; padding: 22px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: #F4F4F5; }
+  .pass .stub i { display: block; width: 56px; height: 64px; background: repeating-linear-gradient(90deg, #18181B 0 2px, transparent 2px 4px, #18181B 4px 5px, transparent 5px 8px); }
+  .pass .stub span { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; color: #71717A; }
+  .flight .status { position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%); font-size: 14px; letter-spacing: 1px; color: rgba(255,255,255,.7); opacity: 0; transition: opacity .3s .4s; white-space: nowrap; }
+  .flight.open .status { opacity: 1; }
+  html.landing .flight#arrive { display: block; clip-path: circle(150vmax at 50% 50%); }
+  html.landing .flight#arrive .pass { opacity: 1; transform: translate(-50%, -50%); transition: none; }
+  html.landing .flight#arrive .status { opacity: 1; }
+  .flight#arrive.leave { clip-path: circle(0px at 50% 50%) !important; transition: clip-path .7s cubic-bezier(.65,0,.35,1); }
+  .flight#arrive.leave .pass { opacity: 0 !important; transform: translate(-50%, -50%) scale(.9) !important; transition: opacity .3s, transform .3s !important; }
+
+  /* ===== 구급차 전환 ===== */
+  .amb { position: fixed; inset: 0; z-index: 1000; background: #18181B; color: #fff; display: none; overflow: hidden;
+    clip-path: circle(0px at var(--cx, 50%) var(--cy, 50%)); transition: clip-path .55s cubic-bezier(.65,0,.35,1); }
+  .amb.on { display: block; }
+  .amb.open { clip-path: circle(150vmax at var(--cx, 50%) var(--cy, 50%)); }
+  .amb .siren { position: absolute; inset: 0; pointer-events: none; animation: siren .5s steps(1) infinite; }
+  @keyframes siren {
+    0% { background: radial-gradient(60vmax 40vmax at 15% 0%, rgba(255,70,70,.35), transparent 70%); }
+    50% { background: radial-gradient(60vmax 40vmax at 85% 0%, rgba(47,111,235,.35), transparent 70%); }
+  }
+  .amb .road { position: absolute; left: 0; right: 0; top: 68%; height: 120px; background: #27272A; border-top: 3px solid #3F3F46; border-bottom: 3px solid #3F3F46; }
+  .amb .road::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px;
+    background: repeating-linear-gradient(90deg, #FACC15 0 48px, transparent 48px 96px); animation: lane .35s linear infinite; }
+  .amb.back .road::after { animation-direction: reverse; }
+  @keyframes lane { to { background-position: -96px 0; } }
+  .amb .speed { position: absolute; height: 2px; border-radius: 2px; background: rgba(255,255,255,.22); animation: speed .6s linear infinite; }
+  .amb.back .speed { animation-name: speedb; }
+  @keyframes speed { from { transform: translateX(110vw); } to { transform: translateX(-40vw); } }
+  @keyframes speedb { from { transform: translateX(-40vw); } to { transform: translateX(110vw); } }
+  .amb .car { position: absolute; top: calc(68% - 108px); left: 0; width: 240px; height: 140px; transform: translateX(-300px); will-change: transform; }
+  .amb .car .body { animation: bump .18s ease-in-out infinite alternate; transform-origin: center bottom; }
+  @keyframes bump { to { transform: translateY(-2px); } }
+  .amb.back .car svg { transform: scaleX(-1); }
+  .amb .wheel { transform-box: fill-box; transform-origin: center; animation: roll .25s linear infinite; }
+  .amb.back .wheel { animation-direction: reverse; }
+  @keyframes roll { to { transform: rotate(360deg); } }
+  .amb .lamp-r { animation: lampR .5s steps(1) infinite; }
+  .amb .lamp-b { animation: lampB .5s steps(1) infinite; }
+  @keyframes lampR { 0% { fill: #FF4646; filter: drop-shadow(0 0 8px #FF4646); } 50% { fill: #7F1D1D; filter: none; } }
+  @keyframes lampB { 0% { fill: #1E3A8A; filter: none; } 50% { fill: #3B82F6; filter: drop-shadow(0 0 8px #3B82F6); } }
+  .dispatch { position: absolute; left: 50%; top: 30%; transform: translate(-50%, -50%) scale(.96); opacity: 0;
+    width: min(440px, 88vw); border-radius: 18px; background: #fff; color: #18181B; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,.45); transition: opacity .35s .2s, transform .35s .2s; }
+  .amb.open .dispatch { opacity: 1; transform: translate(-50%, -50%); }
+  .dispatch .head { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; background: #FF4646; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; }
+  .dispatch .head i { width: 8px; height: 8px; border-radius: 50%; background: #fff; display: inline-block; margin-right: 8px; animation: blinkdot .5s steps(1) infinite; }
+  @keyframes blinkdot { 50% { opacity: .2; } }
+  .dispatch .main { padding: 18px 20px 20px; }
+  .dispatch .route { display: flex; align-items: center; justify-content: space-between; }
+  .dispatch .route b { font-family: 'Inter Tight', 'Noto Sans KR', sans-serif; font-size: 34px; font-weight: 800; letter-spacing: -1px; line-height: 1; }
+  .dispatch .route small { display: block; font-size: 12px; color: #71717A; margin-top: 4px; font-weight: 500; }
+  .dispatch .route .mid { flex: 1; margin: 0 14px; height: 0; border-top: 2px dashed #D4D4D8; position: relative; }
+  .dispatch .route .mid::after { content: "+"; position: absolute; left: 50%; top: -14px; width: 24px; height: 24px; margin-left: -12px; border-radius: 6px; background: #FF4646; color: #fff; font-weight: 800; display: grid; place-items: center; font-size: 18px; line-height: 1; }
+  .dispatch .info { display: flex; gap: 22px; margin-top: 14px; font-size: 12px; color: #71717A; }
+  .dispatch .info b { display: block; color: #18181B; font-size: 14px; }
+  .amb .status { position: absolute; left: 50%; top: calc(68% + 150px); transform: translateX(-50%); font-size: 14px; letter-spacing: 1px; color: rgba(255,255,255,.75); white-space: nowrap; }
+  html.landing-amb .amb#arriveAmb { display: block; clip-path: circle(150vmax at 50% 50%); }
+  html.landing-amb .amb#arriveAmb .dispatch { opacity: 1; transform: translate(-50%, -50%); transition: none; }
+  .amb#arriveAmb.leave { clip-path: circle(0px at 50% 50%) !important; transition: clip-path .7s cubic-bezier(.65,0,.35,1); }
+  @media (max-width: 600px) { .amb .car { width: 170px; height: 100px; top: calc(68% - 76px); } .amb .road { height: 90px; } .amb .status { top: calc(68% + 116px); } }
+  @media (prefers-reduced-motion: reduce) { .amb { display: none !important; } }
+
+  @media (max-width: 900px) {
+    .links { display: none; }
+    .features, .arch { grid-template-columns: 1fr 1fr; }
+    .safety, .meta { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 640px) {
+    .ps, .demo, .retro, .ts-row { grid-template-columns: 1fr; }
+    .ps .arrow { transform: rotate(90deg); }
+    .ts-row .p { border-right: 0; border-bottom: 1px solid var(--line); }
+    .features, .arch { grid-template-columns: 1fr; }
+    .hero::after { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .hero::after { animation: none; }
+    .flight { display: none !important; }
+  }
+</style>
+<script>try{if(sessionStorage.getItem('jh-flight')==='amb'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('landing-amb');}if(sessionStorage.getItem('jh-flight')==='amb')sessionStorage.removeItem('jh-flight');}catch(e){}</script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <div class="nav-left">
+      <a href="index.html" class="home-btn" aria-label="홈(프로필)으로 돌아가기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        <span>홈</span>
+      </a>
+      <a href="#top" class="brand"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="r1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F2B84B"/><stop offset="45%" stop-color="#F2873B"/><stop offset="100%" stop-color="#FF4646"/></linearGradient></defs><circle cx="16" cy="16" r="14" fill="none" stroke="url(#r1)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="71 17" transform="rotate(-98 16 16)"/><circle cx="16" cy="16" r="10.2" fill="#FF4646"/><g stroke="#fff" stroke-width="2.4" stroke-linecap="round"><line class="hand-m" x1="16" y1="16" x2="16" y2="10.4"/><line class="hand-h" x1="16" y1="16" x2="20.2" y2="16"/></g><circle cx="16" cy="16" r="1.35" fill="#fff"/></svg>골든아워</a>
+    </div>
+    <ul class="links" id="links">
+      <li><a href="#overview">개요</a></li>
+      <li><a href="#how">추천 방식</a></li>
+      <li><a href="#features">기능</a></li>
+      <li><a href="#tech">구조</a></li>
+      <li><a href="#trouble">문제 해결</a></li>
+      <li><a href="#role">내 역할</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div class="badges reveal"><span class="badge red">팀 프로젝트</span><span class="badge">팀 코드블루 (Code Blue)</span><span class="badge">웹 서비스</span></div>
+      <h1 class="reveal">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="r2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F2B84B"/><stop offset="45%" stop-color="#F2873B"/><stop offset="100%" stop-color="#FF4646"/></linearGradient></defs><circle cx="16" cy="16" r="14" fill="none" stroke="url(#r2)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="71 17" transform="rotate(-98 16 16)"/><circle cx="16" cy="16" r="10.2" fill="#FF4646"/><g stroke="#fff" stroke-width="2.4" stroke-linecap="round"><line class="hand-m" x1="16" y1="16" x2="16" y2="10.4"/><line class="hand-h" x1="16" y1="16" x2="20.2" y2="16"/></g><circle cx="16" cy="16" r="1.35" fill="#fff"/></svg>
+        골든아워
+      </h1>
+      <p class="lead reveal">응급 상황에서 보호자가 <b>실제로 가장 빨리 도착할 수 있는 응급실</b>을, 실시간 가용 병상과 실제 도로 이동 시간을 함께 따져 시간순으로 추천하는 웹 서비스입니다.</p>
+      <dl class="meta reveal">
+        <div><dt>TEAM</dt><dd>코드블루</dd></div>
+        <div><dt>FRONTEND</dt><dd>React · TypeScript</dd></div>
+        <div><dt>BACKEND</dt><dd>Spring Boot · Java 17</dd></div>
+        <div><dt>DATABASE</dt><dd>PostgreSQL 16</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 개요 -->
+  <section class="s" id="overview">
+    <div class="wrap">
+      <p class="eyebrow reveal">OVERVIEW</p>
+      <h2 class="title reveal">가장 가까운 병원이 가장 빠른 병원은 아닙니다</h2>
+      <p class="desc reveal">지도 앱에서 가까운 응급실을 찾아가도, 막상 병상이 없으면 다른 병원으로 다시 옮겨야 합니다. 응급 상황에서 그 시간은 치명적입니다.</p>
+      <div class="ps reveal">
+        <div class="card"><h3>PROBLEM</h3><p>직선거리로 가까운 순서만 보여주면 <b>병상이 꽉 찬 병원</b>이나 <b>막히는 길 건너 병원</b>이 1순위가 될 수 있습니다.</p></div>
+        <div class="arrow">→</div>
+        <div class="card sol"><h3>SOLUTION</h3><p>국립중앙의료원의 <b>실시간 병상</b>과 카카오모빌리티의 <b>실제 도로 소요시간</b>을 합쳐 "지금 가장 빨리 진료받을 수 있는 곳" 순으로 정렬합니다.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 추천 방식 -->
+  <section class="s" id="how">
+    <div class="wrap">
+      <p class="eyebrow reveal">HOW IT WORKS</p>
+      <h2 class="title reveal">추천 점수는 이렇게 계산합니다</h2>
+      <div class="formula reveal">
+        <span>결합 점수</span><span>=</span><span class="chip">예상 소요시간(분)</span><span>+</span><span class="chip red">병상 0이면 30분 페널티</span>
+        <small>점수가 낮을수록 위에 옵니다. 거리순 목록과 종합순 목록을 함께 내려서, 순위가 뒤바뀌는 경우를 화면에 표시합니다.</small>
+      </div>
+      <div class="demo reveal">
+        <div class="card">
+          <h4>거리순 <span>직선거리만 본 경우</span></h4>
+          <div class="row"><span class="n">1</span><div>A 병원<small>1.2km · 12분</small></div><span class="bed full">병상 0</span></div>
+          <div class="row"><span class="n">2</span><div>B 병원<small>2.4km · 14분</small></div><span class="bed ok">병상 4</span></div>
+          <div class="row"><span class="n">3</span><div>C 병원<small>3.1km · 16분</small></div><span class="bed tight">병상 1</span></div>
+        </div>
+        <div class="card">
+          <h4>골든아워 종합순 <span>병상 + 실제 도로 시간</span></h4>
+          <div class="row best"><span class="n">1</span><div>B 병원<small>점수 14 · 바로 진료 가능</small></div><span class="bed ok">병상 4</span></div>
+          <div class="row"><span class="n">2</span><div>C 병원<small>점수 16</small></div><span class="bed tight">병상 1</span></div>
+          <div class="row"><span class="n">3</span><div>A 병원<small>점수 42 (12분 + 페널티 30)</small></div><span class="bed full">병상 0</span></div>
+        </div>
+      </div>
+      <p class="note reveal">※ 위 병원과 숫자는 계산 방식을 설명하기 위한 예시입니다.</p>
+    </div>
+  </section>
+
+  <!-- 기능 -->
+  <section class="s" id="features">
+    <div class="wrap">
+      <p class="eyebrow reveal">FEATURES</p>
+      <h2 class="title reveal">주요 기능</h2>
+      <div class="features">
+        <div class="feature reveal"><code>/emergency</code><b>응급실 추천</b><p>실제 도로 소요시간과 병상으로 정렬. 조건 패널과 119 신고 도우미 포함.</p></div>
+        <div class="feature reveal"><code>/emergency?mode=pediatric</code><b>소아 응급실</b><p>소아 병상이 있는 곳만 따로 보여줍니다.</p></div>
+        <div class="feature reveal"><code>증상 채팅</code><b>증상으로 찾기</b><p>증상을 입력하면 필요한 장비·소아 조건으로 바꿔 자리 있는 가까운 곳을 찾고, 위험 신호면 119 안내를 먼저 띄웁니다.</p></div>
+        <div class="feature reveal"><code>/route/:id</code><b>길안내</b><p>실제 도로 경로, 턴바이턴 음성 안내, 경로를 벗어나면 다시 탐색.</p></div>
+        <div class="feature reveal"><code>/night-care</code><b>야간 진료</b><p>지금 문 연 병·의원과 약국을 찾습니다.</p></div>
+        <div class="feature reveal"><code>/card · /first-aid</code><b>접수 카드 · 응급처치</b><p>복용약·알러지·비상연락처 카드(기기에만 저장)와 오프라인에서도 열리는 응급처치 안내.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 구조 -->
+  <section class="s" id="tech">
+    <div class="wrap">
+      <p class="eyebrow reveal">ARCHITECTURE</p>
+      <h2 class="title reveal">시스템 구조</h2>
+      <p class="desc reveal">backend / frontend / docs를 한 저장소에서 관리하는 모노레포입니다. 병상은 60초마다, 병원 목록은 매일 새벽 4시에 동기화합니다.</p>
+      <div class="arch">
+        <div class="tier reveal"><h4>FRONTEND</h4><b>React 19 + TypeScript</b><ul><li>Vite</li><li>React Router 7</li><li>axios</li><li>PWA · 오프라인</li><li>Geolocation</li><li>localStorage</li></ul></div>
+        <div class="tier reveal"><h4>BACKEND</h4><b>Spring Boot 4.1 · Java 17</b><ul><li>Spring Data JPA</li><li>@Scheduled 동기화</li><li>Validation</li><li>Actuator</li><li>Lombok</li></ul></div>
+        <div class="tier reveal"><h4>DATABASE</h4><b>PostgreSQL 16</b><ul><li>Docker Compose</li><li>테이블 7개</li><li>병상 변경 이력</li><li>검색 기록 · 순위 역전 통계</li></ul></div>
+      </div>
+      <div class="ext reveal"><span>EXTERNAL API</span><span class="tag">국립중앙의료원 응급실 병상</span><span class="tag">공공데이터 약국 · 병의원</span><span class="tag">카카오모빌리티 길찾기</span><span class="tag">카카오 지도 · 로컬 검색</span></div>
+    </div>
+  </section>
+
+  <!-- 안전장치 -->
+  <section class="s" id="safety">
+    <div class="wrap">
+      <p class="eyebrow reveal">SAFETY</p>
+      <h2 class="title reveal">응급 서비스라서 넣은 안전장치</h2>
+      <div class="safety">
+        <div class="safe reveal"><b>119</b><span>서버 연결이 끊기면 가짜 정보 대신 119 안내를 띄웁니다.</span></div>
+        <div class="safe reveal"><b>5→20km</b><span>결과가 없으면 반경을 5 → 10 → 20km로 넓혀 다시 찾습니다.</span></div>
+        <div class="safe reveal"><b>60분</b><span>병상 정보가 60분 넘게 갱신되지 않으면 경고를 붙입니다.</span></div>
+        <div class="safe reveal"><b>추정</b><span>실제 도로 시간을 못 받으면 직선거리 추정치에 "추정"을 표시합니다.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 문제 해결 -->
+  <section class="s" id="trouble">
+    <div class="wrap">
+      <p class="eyebrow reveal">TROUBLESHOOTING</p>
+      <h2 class="title reveal">어려웠던 점과 해결</h2>
+      <div class="ts">
+        <div class="ts-row reveal"><div class="p">카카오모빌리티 길찾기 승인 전이라 실제 소요시간을 구할 수 없음</div><div class="a">직선거리 × 1.4 ÷ 시속 40km로 임시 추정하고, 승인 후 계산 함수만 교체하도록 분리</div></div>
+        <div class="ts-row reveal"><div class="p">길찾기 호출이 느리거나 실패할 때 목록이 늦게 뜸</div><div class="a">가까운 10곳만 병렬 호출, 3초 제한, 2분 캐시. 실패한 곳은 추정치에 "추정" 표시</div></div>
+        <div class="ts-row reveal"><div class="p">서버가 죽으면 목(가짜) 데이터가 진짜 병원처럼 보일 위험</div><div class="a">목 데이터는 개발 설정에서만 쓰고, 평소에는 119 안내와 다시 시도 버튼 표시</div></div>
+        <div class="ts-row reveal"><div class="p">마이크 음성 입력이 폰·브라우저마다 조용히 실패</div><div class="a">음성 입력을 걷어 내고 글로 쓰는 증상 채팅으로 교체</div></div>
+        <div class="ts-row reveal"><div class="p">병상 이력이 하루 수십만 건 쌓일 우려</div><div class="a">병상 수가 실제로 바뀐 병원만 기록</div></div>
+        <div class="ts-row reveal"><div class="p">약국 공공 API가 실패하는 경우</div><div class="a">카카오 검색으로 대체하고 5분 캐시</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 내 역할 -->
+  <section class="s" id="role">
+    <div class="wrap">
+      <p class="eyebrow reveal">MY ROLE</p>
+      <h2 class="title reveal">내가 맡은 부분</h2>
+      <div class="placeholder reveal"><b>내 역할 작성 예정</b>팀에서 맡은 파트(프론트엔드 / 백엔드 / 기획 등)와 직접 구현한 기능을 알려주시면 채워 넣을게요.</div>
+    </div>
+  </section>
+
+  <!-- 화면 -->
+  <section class="s" id="screens">
+    <div class="wrap">
+      <p class="eyebrow reveal">SCREENS</p>
+      <h2 class="title reveal">주요 화면</h2>
+      <div class="placeholder reveal"><b>화면 사진 준비 중</b>응급실 추천, 길안내, 증상 채팅 같은 화면 캡처를 보내주시면 넣을게요.</div>
+    </div>
+  </section>
+
+  <!-- 회고 -->
+  <section class="s" id="retro">
+    <div class="wrap">
+      <p class="eyebrow reveal">RETROSPECT</p>
+      <h2 class="title reveal">아쉬운 점과 다음 단계</h2>
+      <div class="retro">
+        <div class="card reveal"><h4>아쉬운 점</h4><ul><li>병원 전체를 읽어 자바에서 거리를 계산하는 방식 (PostGIS 적용 전)</li><li>마이그레이션 도구 없이 ddl-auto 사용</li><li>백엔드·프론트 테스트 부족</li><li>증상 분석이 키워드 기반이라 다양한 표현을 놓칠 수 있음</li></ul></div>
+        <div class="card reveal"><h4>다음 단계</h4><ul><li>PostGIS와 Flyway 도입</li><li>병상·장비·소아·신선도·중증도를 합친 추천 점수 고도화</li><li>의료진 검수를 받은 증상 규칙</li><li>테스트와 CI, 동기화 실패 알림</li></ul></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="index.html">← 홈으로</a>
+    <span>골든아워 · 팀 코드블루</span>
+  </div>
+</footer>
+
+
+<div class="amb" id="arriveAmb" aria-hidden="true">
+  <div class="siren"></div><i class="speed" style="top:14%;width:18vw;animation-delay:-0.1s"></i><i class="speed" style="top:26%;width:10vw;animation-delay:-0.4s"></i><i class="speed" style="top:44%;width:24vw;animation-delay:-0.25s"></i><i class="speed" style="top:55%;width:12vw;animation-delay:-0.5s"></i><i class="speed" style="top:90%;width:20vw;animation-delay:-0.3s"></i>
+  <div class="dispatch">
+    <div class="head"><span><i></i>현장 도착</span><span>CODE BLUE</span></div>
+    <div class="main">
+      <div class="route"><div><b>JH</b><small>프로필</small></div><div class="mid"></div><div style="text-align:right"><b>GH</b><small>골든아워</small></div></div>
+      <div class="info"><div>출동 차량<b>JH 119</b></div><div>우선순위<b>긴급</b></div><div>목표<b>골든아워 내 도착</b></div></div>
+    </div>
+  </div>
+  <div class="road"></div>
+  <div class="car"><svg viewBox="0 0 240 140" width="100%" height="100%" aria-hidden="true">
+      <g class="body">
+        <rect x="18" y="38" width="150" height="72" rx="8" fill="#FFFFFF"/>
+        <path d="M168 58h30c6 0 10 3 13 8l13 22c2 3 3 6 3 10v4c0 4-3 8-8 8h-51z" fill="#FFFFFF"/>
+        <path d="M174 64h22c3 0 5 1 6 3l10 17h-38z" fill="#93C5FD"/>
+        <rect x="18" y="82" width="209" height="9" fill="#FF4646"/>
+        <rect x="70" y="50" width="30" height="30" rx="3" fill="#FF4646"/>
+        <rect x="80" y="54" width="10" height="22" fill="#fff"/><rect x="74" y="60" width="22" height="10" fill="#fff"/>
+        <rect x="30" y="48" width="28" height="18" rx="3" fill="#CBD5E1"/>
+        <rect x="112" y="48" width="44" height="18" rx="3" fill="#CBD5E1"/>
+        <rect x="120" y="28" width="34" height="10" rx="3" fill="#E5E7EB"/>
+        <rect class="lamp-r" x="122" y="22" width="14" height="9" rx="3" fill="#FF4646"/>
+        <rect class="lamp-b" x="138" y="22" width="14" height="9" rx="3" fill="#3B82F6"/>
+        <rect x="216" y="94" width="10" height="6" rx="2" fill="#FACC15"/>
+      </g>
+      <g class="wheel"><circle cx="58" cy="112" r="16" fill="#18181B"/><circle cx="58" cy="112" r="7" fill="#A1A1AA"/><rect x="56" y="98" width="4" height="8" fill="#52525B"/></g>
+      <g class="wheel"><circle cx="190" cy="112" r="16" fill="#18181B"/><circle cx="190" cy="112" r="7" fill="#A1A1AA"/><rect x="188" y="98" width="4" height="8" fill="#52525B"/></g>
+    </svg></div>
+  <div class="status">🚑  골든아워에 도착했습니다</div>
+</div>
+<div class="amb back" id="backAmb" aria-hidden="true">
+  <div class="siren"></div><i class="speed" style="top:14%;width:18vw;animation-delay:-0.1s"></i><i class="speed" style="top:26%;width:10vw;animation-delay:-0.4s"></i><i class="speed" style="top:44%;width:24vw;animation-delay:-0.25s"></i><i class="speed" style="top:55%;width:12vw;animation-delay:-0.5s"></i><i class="speed" style="top:90%;width:20vw;animation-delay:-0.3s"></i>
+  <div class="dispatch">
+    <div class="head"><span><i></i>복귀 중</span><span>CODE BLUE</span></div>
+    <div class="main">
+      <div class="route"><div><b>GH</b><small>골든아워</small></div><div class="mid"></div><div style="text-align:right"><b>JH</b><small>프로필</small></div></div>
+      <div class="info"><div>출동 차량<b>JH 119</b></div><div>우선순위<b>긴급</b></div><div>목표<b>홈 복귀</b></div></div>
+    </div>
+  </div>
+  <div class="road"></div>
+  <div class="car"><svg viewBox="0 0 240 140" width="100%" height="100%" aria-hidden="true">
+      <g class="body">
+        <rect x="18" y="38" width="150" height="72" rx="8" fill="#FFFFFF"/>
+        <path d="M168 58h30c6 0 10 3 13 8l13 22c2 3 3 6 3 10v4c0 4-3 8-8 8h-51z" fill="#FFFFFF"/>
+        <path d="M174 64h22c3 0 5 1 6 3l10 17h-38z" fill="#93C5FD"/>
+        <rect x="18" y="82" width="209" height="9" fill="#FF4646"/>
+        <rect x="70" y="50" width="30" height="30" rx="3" fill="#FF4646"/>
+        <rect x="80" y="54" width="10" height="22" fill="#fff"/><rect x="74" y="60" width="22" height="10" fill="#fff"/>
+        <rect x="30" y="48" width="28" height="18" rx="3" fill="#CBD5E1"/>
+        <rect x="112" y="48" width="44" height="18" rx="3" fill="#CBD5E1"/>
+        <rect x="120" y="28" width="34" height="10" rx="3" fill="#E5E7EB"/>
+        <rect class="lamp-r" x="122" y="22" width="14" height="9" rx="3" fill="#FF4646"/>
+        <rect class="lamp-b" x="138" y="22" width="14" height="9" rx="3" fill="#3B82F6"/>
+        <rect x="216" y="94" width="10" height="6" rx="2" fill="#FACC15"/>
+      </g>
+      <g class="wheel"><circle cx="58" cy="112" r="16" fill="#18181B"/><circle cx="58" cy="112" r="7" fill="#A1A1AA"/><rect x="56" y="98" width="4" height="8" fill="#52525B"/></g>
+      <g class="wheel"><circle cx="190" cy="112" r="16" fill="#18181B"/><circle cx="190" cy="112" r="7" fill="#A1A1AA"/><rect x="188" y="98" width="4" height="8" fill="#52525B"/></g>
+    </svg></div>
+  <div class="status">🚑  홈으로 복귀 중…</div>
+</div>
+
+<script>
+// 구급차 이동: car를 화면 가로로 달리게 한다 (dir 1 = 왼→오, -1 = 오→왼). stopAt 이 있으면 그 위치에 멈춘다.
+function driveCar(car, dir, dur, stopAt, onDone) {
+  const W = innerWidth, cw = car.offsetWidth;
+  const from = dir > 0 ? -cw - 40 : W + 40;
+  const to = stopAt != null ? stopAt - cw / 2 : (dir > 0 ? W + 60 : -cw - 60);
+  const ease = stopAt != null ? (t => 1 - Math.pow(1 - t, 3)) : (t => t * t * (3 - 2 * t));
+  const t0 = performance.now();
+  const f = now => {
+    const k = Math.min(1, (now - t0) / dur);
+    car.style.transform = `translateX(${from + (to - from) * ease(k)}px)`;
+    if (k < 1) requestAnimationFrame(f); else onDone && onDone();
+  };
+  requestAnimationFrame(f);
+}
+// 비행 연출 공통: 화면 좌표로 3차 베지어 위를 따라 비행기를 움직이고, 지나간 자리에 점선 궤적을 그린다
+function flyAlong(opts) {
+  const { plane, canvas, p0, p1, p2, p3, dur, onDone } = opts;
+  const ctx = canvas.getContext('2d'), d = devicePixelRatio || 1;
+  canvas.width = innerWidth * d; canvas.height = innerHeight * d;
+  const B = (t, a, b, c, e) => (1-t)**3*a + 3*(1-t)**2*t*b + 3*(1-t)*t**2*c + t**3*e;
+  const pt = t => [B(t,p0[0],p1[0],p2[0],p3[0]), B(t,p0[1],p1[1],p2[1],p3[1])];
+  const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+  const t0 = performance.now();
+  const frame = now => {
+    const k = Math.min(1, (now - t0) / dur), t = ease(k);
+    const [x, y] = pt(t), [x2, y2] = pt(Math.min(1, t + 0.01));
+    const ang = Math.atan2(y2 - y, x2 - x) * 180 / Math.PI;
+    plane.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${ang + 90}deg) scale(${0.8 + 0.5 * Math.sin(Math.PI * t)})`;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.setLineDash([10 * d, 12 * d]); ctx.lineWidth = 2.5 * d; ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(255,255,255,.55)';
+    ctx.beginPath();
+    for (let s = 0; s <= t; s += 0.005) { const [a, b] = pt(s); s === 0 ? ctx.moveTo(a * d, b * d) : ctx.lineTo(a * d, b * d); }
+    ctx.stroke();
+    if (k < 1) requestAnimationFrame(frame); else onDone && onDone();
+  };
+  requestAnimationFrame(frame);
+}
+
+{
+  // 스크롤 등장
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // 메뉴 표시
+  const links = [...document.querySelectorAll('#links a')];
+  const secs = links.map(a => document.querySelector(a.getAttribute('href')));
+  const onScroll = () => { let c = -1; secs.forEach((s, k) => { if (s && s.getBoundingClientRect().top < innerHeight * .35) c = k; }); links.forEach((a, k) => a.classList.toggle('on', k === c)); };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // 현장 도착
+  const ar = document.getElementById('arriveAmb');
+  if (document.documentElement.classList.contains('landing-amb')) {
+    driveCar(ar.querySelector('.car'), 1, 1100, innerWidth / 2, () => setTimeout(() => {
+      ar.classList.add('leave');
+      setTimeout(() => { document.documentElement.classList.remove('landing-amb'); ar.remove(); }, 750);
+    }, 350));
+  } else { ar.remove(); }
+
+  // 홈으로 복귀
+  const bk = document.getElementById('backAmb');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let busy = false;
+  document.querySelectorAll('a[href="index.html"]').forEach(a => a.addEventListener('click', e => {
+    if (reduceMotion || e.metaKey || e.ctrlKey || e.shiftKey || busy) return;
+    e.preventDefault(); busy = true;
+    bk.style.setProperty('--cx', e.clientX + 'px'); bk.style.setProperty('--cy', e.clientY + 'px');
+    bk.classList.add('on');
+    requestAnimationFrame(() => requestAnimationFrame(() => bk.classList.add('open')));
+    setTimeout(() => driveCar(bk.querySelector('.car'), -1, 1500, null, () => {
+      try { sessionStorage.setItem('jh-flight', 'home-amb'); } catch {}
+      location.href = 'index.html';
+    }), 400);
+  }));
+  addEventListener('pageshow', () => { bk.classList.remove('open', 'on'); busy = false; });
+}
+</script>
+</body>
+</html>
